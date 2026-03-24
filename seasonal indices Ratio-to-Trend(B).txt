@@ -1,0 +1,60 @@
+#Aim: Measurement of seasonal indices Ratio-to-Trend method(B)
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+ 
+def seasonal_indices_analysis(years, periods, data):
+    expected_length = years * periods
+
+    if len(data) != expected_length:
+        raise ValueError(f"Data Length must be {expected_length} (years x periods)")
+
+    time = np.arange(1, expected_length + 1)
+
+    df = pd.DataFrame({'Time': time, 'Data': data})
+
+    window_size = periods
+    df['Trend'] = df['Data'].rolling(window=window_size, center=True).mean()
+
+    df.dropna(inplace=True)
+
+    df['Ratio'] = df['Data'] / df['Trend']
+
+    df['Season'] = df['Time'] % periods
+    df['Season'] = df['Season'].replace(0, periods)
+
+    seasonal_indices = df.groupby('Season')['Ratio'].mean()
+    seasonal_indices /= seasonal_indices.mean()
+
+    print("\nSeasonal Indices:")
+    print(seasonal_indices)
+    print("\nMean of Seasonal Indices:", seasonal_indices.mean())
+
+    plt.figure(figsize=(12, 6))
+    plt.plot(df['Time'], df['Data'], label='Original Data', color='blue', alpha=0.6)
+    plt.plot(df['Time'], df['Trend'], label='Trend (Moving Average)', color='red')
+    plt.xlabel('Time')
+    plt.ylabel('Value')
+    plt.legend()
+    plt.title('Original Data and Trend')
+    plt.show()
+
+    
+    plt.figure(figsize=(12, 6))
+    plt.bar(seasonal_indices.index, seasonal_indices.values, color='green')
+    plt.xlabel('Season')
+    plt.ylabel('Seasonal Index')
+    plt.title('Seasonal Indices (Ratio-to-Trend Method)')
+    plt.show()
+
+    return seasonal_indices
+
+
+years = int(input("Enter the number of years: "))
+periods = int(input("Enter the number of periods per year: "))
+
+print(f"\nEnter {years * periods} data values (comma-separated):")
+data = list(map(float, input().split(',')))
+
+seasonal_indices_analysis(years, periods, data)

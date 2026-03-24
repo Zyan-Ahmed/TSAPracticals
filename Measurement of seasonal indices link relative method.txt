@@ -1,0 +1,39 @@
+#Aim: Measurement of seasonal indices link relative method
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+data = {
+ 'Month': list(range(1,13)) * 3,
+ 'Sales': [
+120,130,125,140,150,160,170,165,155,145,135,130,
+ 125,135,130,145,155,165,175,170,160,150,140,135,
+ 130,140,135,150,160,170,180,175,165,155,145,140
+ ]
+}
+df = pd.DataFrame(data)
+df['Link_Relative'] = (df['Sales'] / df['Sales'].shift(1)) * 100
+df = df.dropna()
+avg_lr = df.groupby('Month')['Link_Relative'].mean()
+chain_rel = [100]
+for i in range(1,12):
+ value = (chain_rel[i-1] * avg_lr.iloc[i]) / 100
+ chain_rel.append(value)
+chain_rel = pd.Series(chain_rel, index=avg_lr.index)
+correction = chain_rel.iloc[0] / chain_rel.iloc[-1]
+adjusted_chain = chain_rel - (correction ** (np.arange(12)/12))
+seasonal_index = (adjusted_chain / adjusted_chain.mean()) * 100
+result = pd.DataFrame({
+ 'Avg_Link_Relative': avg_lr,
+ 'Chain_Relative': adjusted_chain,
+ 'Seasonal_Index': seasonal_index
+})
+print(result.round(2))
+plt.figure()
+plt.plot(seasonal_index.index, seasonal_index.values, marker='o')
+plt.xlabel("Month")
+plt.ylabel("Seasonal Index")
+plt.title("Seasonal Indices (Link Relative Method)")
+plt.xticks(range(1,13))
+plt.grid(True)
+plt.show()

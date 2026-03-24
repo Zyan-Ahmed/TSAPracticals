@@ -1,0 +1,65 @@
+#Aim: Fittng of trend by moving average method(B)
+
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+def seasonal_index_analysis(years, periods, data):
+    expected_length = years * periods
+    
+    if len(data) != expected_length:
+        raise ValueError(f"Data length must be {expected_length} (years × periods)")
+    
+    time = np.arange(1, expected_length + 1)
+    
+    df = pd.DataFrame({
+        'Time': time,
+        'Data': data
+    })
+    
+    window_size = periods
+    df['Moving_Average'] = df['Data'].rolling(window=window_size).mean()
+    
+    df.dropna(inplace=True)
+    
+    df['Ratio'] = df['Data'] / df['Moving_Average']
+    
+    df['Season'] = df['Time'] % periods
+    df['Season'] = df['Season'].replace(0, periods)
+    
+    season_indices = df.groupby('Season')['Ratio'].mean()
+    season_indices /= season_indices.mean()
+    
+    print("\nSeasonal Indices:")
+    print(season_indices)
+    
+    
+    plt.figure(figsize=(7, 5))
+    plt.plot(df['Time'], df['Data'], label='Original Data', alpha=0.6)
+    plt.plot(df['Time'], df['Moving_Average'], label='Moving Average', linestyle='--')
+    plt.xlabel('Time')
+    plt.ylabel('Data')
+    plt.title('Original Data and Moving Average')
+    plt.legend()
+    plt.show()
+    
+    
+    plt.figure(figsize=(7, 5))
+    plt.bar(season_indices.index, season_indices.values)
+    plt.xlabel('Season')
+    plt.ylabel('Seasonal Index')
+    plt.title('Seasonal Indices')
+    plt.show()
+    
+    return season_indices
+
+
+
+years = int(input("Enter number of years: "))
+periods = int(input("Enter number of periods per year: "))
+
+print(f"\nEnter {years * periods} data values (comma-separated):")
+data = list(map(float, input().split(',')))
+
+seasonal_index_analysis(years, periods, data)

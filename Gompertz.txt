@@ -1,0 +1,31 @@
+#Aim: Fitting and plotting of Gompertz curve
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.optimize import curve_fit
+def gompertz(t,a,b,c):
+ return a * np.exp(-b * np.exp(-c * t))
+a_true = 100
+b_true = 2
+c_true = 0.1
+
+t_data = np.linspace(0,50,100)
+y_true = gompertz(t_data,a_true,b_true,c_true)
+noise = np.random.normal(0.5,size=t_data.shape)
+y_data = y_true + noise
+
+initial_guess = [90,1,0.1]
+
+popt, pcov = curve_fit(gompertz,t_data,y_data,p0=initial_guess)
+a_fit,b_fit,c_fit=popt
+print("Fitted parameters: ", "a= ",a_fit,"b= ",b_fit,"c= ",c_fit)
+y_fit = gompertz(t_data,a_fit,b_fit,c_fit)
+plt.figure(figsize=(8,5))
+plt.scatter(t_data,y_data,label="Data",color="blue",s=10)
+plt.plot(t_data,y_true,label="True Gompertz Curve",color="green")
+plt.plot(t_data,y_fit,label="Fitted Gompertz Curve",color="red")
+plt.xlabel("Time")
+plt.ylabel("Value")
+plt.legend()
+plt.title("Gompertz Curve Fitting")
+plt.show()

@@ -1,0 +1,38 @@
+#Aim: Measurement of seasonal indices Ratio-to-Trend method
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+np.random.seed(0)
+periods = 4
+years = 5
+time = np.arange(1,periods * years + 1)
+trend = np.linspace(10,20, periods * years)
+seasonal_pattern = np.tile([1.2,0.8,1.5,0.5],years)
+noise = np.random.normal(0,0.1,size=time.shape)
+data = trend * seasonal_pattern + noise
+df = pd.DataFrame({'Time':time,'Data':data})
+window_size = periods
+df['Trend'] = df['Data'].rolling(window=window_size, center=True).mean()
+df.dropna(inplace=True)
+df['Ratio'] = df['Data']/df['Trend']
+seasonal_indices = df.groupby(df['Time']% periods)['Ratio'].mean()
+seasonal_indices
+seasonal_indices.mean()
+print("Seasonal Indices: ")
+print(seasonal_indices)
+plt.figure(figsize=(7,5))
+plt.plot(df['Time'],df['Data'],label='Original Data',color='blue',alpha=0.6)
+plt.plot(df['Time'],df['Trend'],label='Trend(Moving Average)',color='red')
+plt.xlabel("Time")
+plt.ylabel("Value")
+plt.legend()
+plt.title("Original Data and Trend")
+plt.show()
+plt.figure(figsize=(7,5))
+plt.bar(seasonal_indices.index,seasonal_indices.values,color='green')
+plt.xlabel("Season")
+plt.ylabel("Seasonal Index")
+plt.title("Seasonal Index (Ratio-to-Trend method )")
+plt.show()
+

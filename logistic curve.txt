@@ -1,0 +1,32 @@
+#Aim: Fittng and potting of logistic curve
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.optimize import curve_fit
+def logistic(t,L,k,t0):
+    return L / (1 + np.exp(-k * (t-t0)))
+
+L_true = 100
+k_true = 0.1
+t0_true = 10
+
+t_data = np.linspace(0,50,100)
+y_true = logistic(t_data,L_true,k_true,t0_true)
+noise = np.random.normal(0,5,size=t_data.shape)
+y_data = y_true + noise
+initial_guess = [90,0.1,10]
+
+popt, pcov = curve_fit(logistic,t_data,y_data,p0=initial_guess)
+L_fit,k_fit,t0_fit = popt
+print(f"Fitted parametes: L = {L_fit},k = {k_fit},t0 = {t0_fit}")
+y_fit = logistic(t_data,L_fit,k_fit,t0_fit)
+
+plt.figure(figsize=(7,5))
+plt.scatter(t_data,y_data,label = 'Data',color = 'blue',s=10)
+plt.plot(t_data,y_true,label='True Logistic Curve',color='green')
+plt.xlabel('Time')
+plt.ylabel('Value')
+plt.legend()
+plt.title("Logistic curve fitting")
+plt.show()

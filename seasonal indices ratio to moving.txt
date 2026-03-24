@@ -1,0 +1,57 @@
+# Aim: Measurement of seasonal indices ratio to moving average method
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+np.random.seed(0)
+
+periods = 4
+years = 5
+
+time = np.arange(1, periods * years + 1)
+
+trend = np.linspace(10, 20, periods * years)
+seasonal_pattern = np.tile([1.2, 0.8, 1.5, 0.5], years)
+noise = np.random.normal(0, 0.1, size=time.shape)
+
+data = trend * seasonal_pattern + noise
+
+df = pd.DataFrame({'Time': time, 'Data': data})
+
+window_size = periods
+
+df['Moving Average'] = df['Data'].rolling(window=window_size, center=True).mean()
+
+df.dropna(inplace=True)
+
+df['Ratio'] = df['Data'] / df['Moving Average']
+
+df['Season'] = df['Time'] % periods
+df['Season'] = df['Season'].replace(0, periods)
+
+seasonal_indices = df.groupby('Season')['Ratio'].mean()
+
+# Optional normalization (recommended)
+seasonal_indices /= seasonal_indices.mean()
+
+print("Seasonal indices:")
+print(seasonal_indices)
+
+
+plt.figure(figsize=(7, 5))
+plt.plot(df['Time'], df['Data'], label='Original Data', alpha=0.6)
+plt.plot(df['Time'], df['Moving Average'], label='Moving Average')
+plt.xlabel("Time")
+plt.ylabel("Value")
+plt.legend()
+plt.title("Original Data and Moving Average")
+plt.show()
+
+
+plt.figure(figsize=(7, 5))
+plt.bar(seasonal_indices.index, seasonal_indices.values)
+plt.xlabel("Season")
+plt.ylabel("Seasonal Index")
+plt.title("Seasonal Index (Ratio-to-Trend Method)")
+plt.show()

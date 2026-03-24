@@ -1,0 +1,24 @@
+# Aim: Calculation of variance of random componenet by variate difference method
+
+
+import pandas as pd
+import numpy as np
+sales=[100,105,102,108,110,107]
+df=pd.DataFrame({'Sales':sales})
+df['Difference']=df['Sales'].diff()
+df=df.dropna()
+var_diff=df['Difference'].var()
+random_variance= var_diff/2
+print("First Difference")
+print(df['Difference'])
+print("\nVariance of Diffrences: ",var_diff)
+print("Variance of Random Component:",random_variance)
+import matplotlib.pyplot as plt
+plt.figure()
+plt.plot(df['Sales'], label='Sales')
+plt.plot(df.index, df['Difference'], label='Monthly Difference')
+plt.xlabel("Time (Months)")
+plt.ylabel("Value")
+plt.title("Sales and Month-to-Month Differences")
+plt.legend()
+plt.show()

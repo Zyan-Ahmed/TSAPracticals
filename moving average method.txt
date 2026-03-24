@@ -1,0 +1,24 @@
+#Aim: Fittng of trend by moving average method
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+import pandas as pd
+np.random.seed(0)
+time = np.arange(1,101)
+trend = 0.5 * time
+seasonal = 10 * np.sin(0.2 * time)
+noise = np.random.normal(0,5,size=time.shape)
+data = trend + seasonal + noise
+df = pd.DataFrame({'Time': time,'Data': data})
+window_size = 5
+df['Moving_Average'] = df['Data'].rolling(window=window_size).mean()
+plt.figure(figsize=(7,5))
+plt.plot(df['Time'],df['Data'],label = 'Original Data',color = 'blue',alpha=0.6)
+plt.plot(df['Time'],df['Moving_Average'],label=f'Moving Average (window={window_size})', color='red')
+
+plt.xlabel('Time')
+plt.ylabel('Value')
+plt.legend()
+plt.title("Trend fitting using moving average method")
+plt.show()
